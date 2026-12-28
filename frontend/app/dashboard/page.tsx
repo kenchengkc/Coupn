@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { redirect } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { signOutAction } from '../actions'
 import { PromotionSearch } from '@/components/promotion-search'
 import FlipWords from '@/components/flip-words'
 import { X } from '@/components/icons'
@@ -40,80 +39,7 @@ export default function DashboardPage() {
   const [promotions, setPromotions] = useState<Promotion[]>([])
   const [filteredIndices, setFilteredIndices] = useState<number[] | null>(null)
   const supabase = createClient()
-
-  const handleSignOut = async () => {
-    await signOutAction()
-  }
-
-  const handleResetData = async () => {
-    if (process.env.NODE_ENV === 'development') {
-      try {
-        // Clear promotions table
-        const { error: deleteError } = await supabase
-          .from('promotions')
-          .delete()
-          .eq('user_id', user?.id)
-
-        if (deleteError) {
-          console.error('Error deleting promotions:', deleteError)
-          return
-        }
-
-        // Refresh the promotions list
-        setPromotions([])
-        
-        alert('All data has been cleared!')
-      } catch (error) {
-        console.error('Error resetting data:', error)
-      }
-    }
-  }
-
-  // Function to fetch email promotions
-  const fetchEmailPromotions = async () => {
-    try {
-      // Call the backend to fetch and process emails
-      const response = await fetch('http://127.0.0.1:5000/fetch-emails')
-      if (!response.ok) {
-        throw new Error('Failed to fetch emails')
-      }
-      
-      const promotionsData = await response.json()
-      console.log('Received promotions:', promotionsData)
-      
-      if (promotionsData && Array.isArray(promotionsData)) {
-        // Transform the data to match your database schema
-        const newPromotions = promotionsData.map(promo => ({
-          company: promo.Company,
-          category: promo.Category,
-          promo_message: promo["Promo message"],
-          promo_code: promo["Promo code"] || '',
-          expiration_date: promo["Expiration Date"],
-          promo_link: promo["Link to Promo"] || '',
-          user_id: user?.id,
-          created_at: new Date().toISOString()
-        }))
-
-        // Store in Supabase
-        for (const promo of newPromotions) {
-          const { error } = await supabase
-            .from('promotions')
-            .upsert(promo, {
-              onConflict: 'user_id,company,promo_message',
-            })
-          
-          if (error) {
-            console.error('Error storing promotion:', error)
-          }
-        }
-
-        // Fetch all promotions from Supabase
-        await fetchStoredPromotions()
-      }
-    } catch (error) {
-      console.error('Error fetching promotions:', error)
-    }
-  }
+  const router = useRouter()
 
   // Function to fetch stored promotions from Supabase
   const fetchStoredPromotions = async () => {
@@ -190,7 +116,8 @@ export default function DashboardPage() {
       try {
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) {
-          redirect('/sign-in')
+          router.replace('/sign-in')
+          return
         }
         setUser(user)
       } catch (error) {
@@ -201,52 +128,7 @@ export default function DashboardPage() {
     }
 
     checkUser()
-  }, [supabase])
-
-  // Type guard to check if a string is a valid category
-  const isValidCategory = (category: string): category is Promotion["Category"] => {
-    return CATEGORIES.includes(category as Promotion["Category"])
-  }
-
-  // Transform raw promotion data to ensure it matches the Promotion type
-  const transformPromotion = (promo: any): Promotion => {
-    if (!isValidCategory(promo.Category)) {
-      // Default to 'misc' if category is invalid
-      promo.Category = 'misc'
-    }
-    return promo as Promotion
-  }
-
-  // Function to save a new promotion
-  const savePromotion = async (promotion: Omit<Promotion, 'user_id'>) => {
-    if (!user) return
-
-    const newPromotion = {
-      ...promotion,
-      user_id: user.id,
-      created_at: new Date().toISOString()
-    }
-
-    const { error } = await supabase
-      .from('promotions')
-      .insert([newPromotion])
-
-    if (error) {
-      console.error('Error saving promotion:', error)
-      return
-    }
-
-    // Refresh promotions list
-    const { data: userPromotions } = await supabase
-      .from('promotions')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-
-    if (userPromotions) {
-      setPromotions(userPromotions.map(transformPromotion))
-    }
-  }
+  }, [router, supabase])
 
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
@@ -287,7 +169,6 @@ export default function DashboardPage() {
       }
       
       const promotionsData = await response.json()
-      console.log('Received promotions:', promotionsData)
       
       if (promotionsData && Array.isArray(promotionsData)) {
         // Transform the data to match your database schema
@@ -317,16 +198,15 @@ export default function DashboardPage() {
 
         // Fetch all promotions from Supabase and stop loading
         await fetchStoredPromotions()
-        setRefreshLoading(false)
       }
     } catch (error) {
       console.error('Error fetching promotions:', error)
+    } finally {
       setRefreshLoading(false)
     }
   };
 
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
-  const [searchQuery, setSearchQuery] = useState("")
   const [showExpired, setShowExpired] = useState(true)
 
   const filteredPromotions = promotions?.filter((promo, index) => {
@@ -391,12 +271,7 @@ export default function DashboardPage() {
               duration={2000} 
               loop={false} 
             />
-            <Button 
-              onClick={() => {
-                console.log('Fetching more promotions...')
-                refreshPromotions()
-              }}
-            >
+            <Button onClick={refreshPromotions} disabled={refreshLoading || !user}>
               Refresh Promotions
             </Button>
           </div>

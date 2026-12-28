@@ -25,9 +25,6 @@ export async function POST(req: Request) {
     // Get the relevant promotions
     const relevantPromotions = searchData.relevant_indices.map((index: number) => promotions[index]);
 
-    // Log the relevant promotions
-    console.log('Relevant Promotions:', relevantPromotions);
-
     // Now use OpenAI to generate a natural response
     const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -68,8 +65,7 @@ Provide a brief response listing only the relevant deals.`
     });
 
     if (!openaiResponse.ok) {
-      const error = await openaiResponse.json();
-      console.error('OpenAI API error:', error);
+      console.error('OpenAI API error:', openaiResponse.status);
       throw new Error('Failed to get AI response');
     }
 

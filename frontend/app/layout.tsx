@@ -14,7 +14,7 @@ const defaultUrl = process.env.VERCEL_URL
 
 export const metadata = {
   metadataBase: new URL(defaultUrl),
-  title: "Promo Dashboard",
+  title: "Coupn",
   description: "Track and manage your promotional codes",
 };
 
@@ -69,9 +69,6 @@ export default function RootLayout({
                 {children}
               </div>
 
-              <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-                {/* <ThemeSwitcher /> */}
-              </footer>
             </div>
           </main>
         </ThemeProvider>

@@ -1,6 +1,5 @@
 import { Compare } from "@/components/ui/compare";
 import { SparklesText } from "@/components/ui/sparkles-text";
-import { VoiceFeedback } from "@/components/ui/voice-feedback";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 
@@ -27,7 +26,7 @@ export default async function ProtectedPage() {
           firstImage="/before.png"
           secondImage="/after.png"
           firstImageClassName="object-cover object-left-top"
-          secondImageClassName="object-cover object-left-top"
+          secondImageClassname="object-cover object-left-top"
           className="h-[300px] w-[350px] md:h-[600px] md:w-[1000px]"
           slideMode="hover"
         />

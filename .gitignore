@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Local Gmail OAuth, Google Cloud keys and message attachments
+token.pickle
+token.json
+gmail-token.json
+client_secret*.json
+*credentials*.json
+*hacknyu.json
+attachments/

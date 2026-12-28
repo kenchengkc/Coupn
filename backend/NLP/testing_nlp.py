@@ -8,9 +8,6 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv(dotenv_path='../.env')
 
-# Set up Google Cloud credentials
-os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = os.path.join(os.path.dirname(__file__), "hacknyu.json")
-
 # Audio recording parameters
 RATE = 44100
 CHUNK = int(RATE / 10)  # 100ms

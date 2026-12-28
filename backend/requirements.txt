@@ -1,7 +1,10 @@
-
-Flask==2.0.2
-google-auth==2.3.3
-google-auth-oauthlib==0.4.6
-google-api-python-client==2.26.1
-python-dotenv==0.19.2
-easyocr==1.4.1
+beautifulsoup4
+easyocr>=1.7
+Flask>=3
+flask-cors
+google-api-python-client
+google-auth
+google-auth-oauthlib
+google-generativeai
+python-dotenv
+requests

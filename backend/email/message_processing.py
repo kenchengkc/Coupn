@@ -122,7 +122,7 @@ def process_message(message_text):
         """
 
         # Generate response using Gemini
-        model = genai.GenerativeModel("gemini-1.5-flash")
+        model = genai.GenerativeModel(os.getenv("GEMINI_MODEL", "gemini-1.5-flash"))
         response = model.generate_content(prompt)
 
         # Parse the response
@@ -131,8 +131,6 @@ def process_message(message_text):
             json_str = response.text.strip()
             if json_str.startswith("```json"):
                 json_str = json_str[7:-3]  # Remove ```json and ``` markers
-            elif json_str.startswith("{"):
-                json_str = json_str  # Already clean JSON
 
             result = json.loads(json_str)
 

@@ -30,8 +30,6 @@ export function PromotionSearch({ promotions, onFilterChange }: PromotionSearchP
     }
 
     setSearching(true)
-    console.log('Starting search with query:', query);
-    console.log('Number of promotions:', promotions.length);
 
     try {
       const response = await fetch('/api/search', {
@@ -45,12 +43,9 @@ export function PromotionSearch({ promotions, onFilterChange }: PromotionSearchP
         }),
       })
 
-      console.log('Search response status:', response.status);
       const data = await response.json()
-      console.log('Search response data:', data);
       
       if (response.ok) {
-        console.log('Search successful, updating filters with indices:', data.relevant_indices);
         onFilterChange(data.relevant_indices)
       } else {
         console.error('Search error:', data)

@@ -1,5 +1,3 @@
-import { createClient } from '@/utils/supabase/server'
-import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 
 export async function POST(request: Request) {
@@ -24,9 +22,6 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log('Making request to OpenAI API with query:', query);
-    console.log('Number of promotions:', promotions.length);
-
     // Add timeout and proper headers for Node.js environment
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
@@ -36,8 +31,6 @@ export async function POST(request: Request) {
       const promotionsContext = promotions.map((promo: any, index: number) => (
         `[${index}] ${promo.Company} - ${promo["Promo message"]} (Category: ${promo.Category}, Expires: ${promo["Expiration Date"]})`
       )).join('\n');
-
-      console.log('Sending request to OpenAI...');
 
       const requestBody = {
         model: "gpt-4o-mini",
@@ -81,8 +74,6 @@ export async function POST(request: Request) {
         response_format: { type: "json_object" }
       };
 
-      console.log('Request body:', JSON.stringify(requestBody, null, 2));
-
       const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -97,12 +88,7 @@ export async function POST(request: Request) {
       clearTimeout(timeoutId);
 
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('OpenAI API error:', {
-          status: response.status,
-          statusText: response.statusText,
-          body: errorText
-        });
+        console.error('OpenAI API error:', response.status);
         return NextResponse.json(
           { error: `OpenAI API error: ${response.status} ${response.statusText}` },
           { status: response.status }
@@ -110,10 +96,9 @@ export async function POST(request: Request) {
       }
 
       const result = await response.json();
-      console.log('OpenAI API response:', JSON.stringify(result, null, 2));
 
       if (!result.choices?.[0]?.message?.content) {
-        console.error('Invalid response format from OpenAI:', result);
+        console.error('Invalid response format from OpenAI');
         return NextResponse.json(
           { error: 'Invalid response format from AI' },
           { status: 500 }
@@ -125,7 +110,7 @@ export async function POST(request: Request) {
       try {
         aiResponse = JSON.parse(result.choices[0].message.content);
       } catch (error) {
-        console.error('Failed to parse AI response:', result.choices[0].message.content);
+        console.error('Failed to parse AI response');
         return NextResponse.json(
           { error: 'Failed to parse AI response' },
           { status: 500 }
